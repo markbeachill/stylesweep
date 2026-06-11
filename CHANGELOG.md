@@ -19,6 +19,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Office JS task-pane add-in (`addin/office-js` + `docs/addin`) for
   Word on the web and macro-restricted environments.
 - GitHub Pages documentation site (`docs/`).
+- Windows installer (`installer/StyleSweep.iss`, Inno Setup): per-user
+  install of `StyleSweep.dotm` into Word's STARTUP folder, replacing any
+  existing StyleSweep template; uninstall via Settings -> Apps.
+- PowerShell alternative `installer/install.ps1` (supports `-Uninstall`).
+- Release workflow: built artifacts ship as GitHub Release assets; the
+  website downloads use stable `releases/latest/download/` URLs. See
+  `RELEASING.md`.
 - Repository housekeeping: README, LICENSE (Unlicense), CONTRIBUTING,
   issue templates, .gitignore, .gitattributes.
 

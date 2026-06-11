@@ -22,10 +22,9 @@ https://markbeachill.github.io/stylesweep/addin/taskpane.html
 
 ## Setup (one-time)
 
-1. Enable GitHub Pages: repo **Settings → Pages → Deploy from a branch →
-   `main` / `docs`**.
-2. Edit `manifest.xml` in this folder and replace every `markbeachill`
-   with your GitHub username.
+Enable GitHub Pages: repo **Settings → Pages → Deploy from a branch →
+`main` / `docs`**. The manifest already points at this repository's
+Pages URL, so no edits are needed.
 
 ## Sideload the add-in
 

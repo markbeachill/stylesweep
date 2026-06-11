@@ -131,7 +131,7 @@ h2{
 }
 
 /* downloads */
-.dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.dl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
 .dl{
   background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
   padding:24px;display:flex;flex-direction:column;gap:8px;
@@ -143,7 +143,7 @@ h2{
 .dl .meta{font-size:.78rem;color:var(--muted)}
 
 /* install */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
 .method{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
 .method h3{margin:0 0 4px;font-size:1.05rem}
 .method .for{font-size:.82rem;color:var(--muted);margin:0 0 14px}
@@ -268,26 +268,32 @@ footer p{margin:6px 0}
 <section id="download" style="background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
   <div class="wrap">
     <h2>Get StyleSweep</h2>
-    <p class="section-intro">Everything is free and public domain. Pick whichever fits how you use Word — the macro is the full-featured version; the task-pane add-in covers Word on the web and macro-locked machines.</p>
+    <p class="section-intro">Everything is free and public domain. Downloads come from the latest release, so these links always serve the newest version. On Windows the installer is the quickest route; the macro is the full-featured version everywhere.</p>
 
     <div class="dl-grid">
       <div class="dl">
+        <h3>Windows installer</h3>
+        <p>Installs the StyleSweep plugin into Word for Windows in one click — and cleanly replaces any older copy. Per-user: no admin rights needed. SmartScreen may warn because the file is unsigned; choose <em>More info → Run anyway</em>.</p>
+        <a class="btn" href="https://github.com/markbeachill/stylesweep/releases/latest/download/StyleSweepSetup.exe">Download StyleSweepSetup.exe</a>
+        <span class="meta">Word for Windows · uninstall via Settings → Apps · prefer a script? <a href="https://github.com/markbeachill/stylesweep/releases/latest/download/install.ps1">install.ps1</a></span>
+      </div>
+      <div class="dl">
         <h3>The macro</h3>
-        <p>One plain-text VBA module containing both commands. Import it into Word's VBA editor — readable source, nothing hidden.</p>
-        <a class="btn" href="downloads/StyleSweep.bas" download>Download StyleSweep.bas</a>
-        <span class="meta">VBA module · ~10 KB · Word 2010+ (Windows &amp; Mac)</span>
+        <p>One plain-text VBA module containing both commands. Import it into Word's VBA editor — readable source, nothing hidden. Works on Windows and Mac.</p>
+        <a class="btn" href="https://github.com/markbeachill/stylesweep/releases/latest/download/StyleSweep.bas">Download StyleSweep.bas</a>
+        <span class="meta">VBA module · ~10 KB · Word 2010+</span>
+      </div>
+      <div class="dl">
+        <h3>Word plugin template</h3>
+        <p>The ready-built <code>StyleSweep.dotm</code> — the same thing the installer installs. Copy it into Word's STARTUP folder yourself (instructions below). Best route on a Mac.</p>
+        <a class="btn" href="https://github.com/markbeachill/stylesweep/releases/latest/download/StyleSweep.dotm">Download StyleSweep.dotm</a>
+        <span class="meta">Macro-enabled template · Windows &amp; Mac</span>
       </div>
       <div class="dl">
         <h3>Task-pane add-in</h3>
-        <p>A modern Word add-in with two buttons. Runs in Word on the web and desktop Word — no macros needed.</p>
-        <a class="btn" href="downloads/manifest.xml" download>Download manifest.xml</a>
-        <span class="meta">Office add-in manifest · sideload via “Upload My Add-in”</span>
-      </div>
-      <div class="dl">
-        <h3>Everything (source)</h3>
-        <p>The full repository: macro, add-in, this site, and packaging instructions for a shareable <code>.dotm</code> plugin.</p>
-        <a class="btn" href="https://github.com/markbeachill/stylesweep">View on GitHub</a>
-        <span class="meta">Public domain (Unlicense)</span>
+        <p>A modern Word add-in with two buttons. Runs in Word on the web and desktop Word — useful where macros are blocked by policy.</p>
+        <a class="btn" href="https://github.com/markbeachill/stylesweep/releases/latest/download/manifest.xml">Download manifest.xml</a>
+        <span class="meta">Office add-in manifest · sideload via “Upload My Add-in” · <a href="https://github.com/markbeachill/stylesweep">full source on GitHub</a></span>
       </div>
     </div>
   </div>
@@ -297,34 +303,45 @@ footer p{margin:6px 0}
 <section id="install">
   <div class="wrap">
     <h2>Install in two minutes</h2>
-    <p class="section-intro">Three routes, in order of how most people use them.</p>
+    <p class="section-intro">Four routes. On Windows, the installer is the easy one; the rest are manual and work everywhere.</p>
 
     <div class="steps">
       <div class="method">
-        <h3>1 · Run it once</h3>
-        <p class="for">For trying it out, or one-off cleanups</p>
+        <h3>1 · Windows installer</h3>
+        <p class="for">Easiest — Word for Windows</p>
         <ol>
-          <li>Open your document in Word.</li>
-          <li>Press <kbd>Alt</kbd>+<kbd>F11</kbd> to open the VBA editor.</li>
-          <li><strong>File → Import File…</strong> and choose <code>StyleSweep.bas</code>.</li>
-          <li>Back in Word, press <kbd>Alt</kbd>+<kbd>F8</kbd>, pick <code>CleanText</code> or <code>CleanTextAndTables</code>, and click <strong>Run</strong>.</li>
+          <li>Close Word.</li>
+          <li>Run <code>StyleSweepSetup.exe</code>. It removes any older StyleSweep plugin, then installs the new one for your user account — no admin rights needed.</li>
+          <li>Start Word. Press <kbd>Alt</kbd>+<kbd>F8</kbd> and run <code>CleanText</code> or <code>CleanTextAndTables</code>.</li>
+          <li>Optional buttons: <strong>File → Options → Quick Access Toolbar → Macros</strong>. To remove later: <strong>Settings → Apps → StyleSweep</strong>.</li>
         </ol>
       </div>
 
       <div class="method">
-        <h3>2 · Install as a Word plugin</h3>
-        <p class="for">For every document, with ribbon buttons</p>
+        <h3>2 · Manual: run the macro once</h3>
+        <p class="for">Trying it out, or one-off cleanups — Windows &amp; Mac</p>
         <ol>
-          <li>Import <code>StyleSweep.bas</code> into a blank document's VBA project (as above).</li>
-          <li>Save the document as a <strong>Word Macro-Enabled Template</strong>: <code>StyleSweep.dotm</code>.</li>
-          <li>Copy it into Word's STARTUP folder — on Windows: <code>%APPDATA%\Microsoft\Word\STARTUP</code> — and restart Word.</li>
+          <li>Open your document in Word.</li>
+          <li>Press <kbd>Alt</kbd>+<kbd>F11</kbd> to open the VBA editor.</li>
+          <li><strong>File → Import File…</strong> and choose <code>StyleSweep.bas</code>.</li>
+          <li>Back in Word, press <kbd>Alt</kbd>+<kbd>F8</kbd>, pick a macro, and click <strong>Run</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="method">
+        <h3>3 · Manual: install the plugin</h3>
+        <p class="for">Every document, no installer — and the Mac route</p>
+        <ol>
+          <li>Download <code>StyleSweep.dotm</code> above (or build it yourself from the <code>.bas</code> — see the repository's <code>installer/README.md</code>).</li>
+          <li>Copy it into Word's STARTUP folder — Windows: <code>%APPDATA%\Microsoft\Word\STARTUP</code> · Mac: <code>~/Library/Group Containers/UBF8T346G9.Office/User Content/Startup/Word</code>.</li>
+          <li>Delete any older <code>StyleSweep.dotm</code> already there, then restart Word.</li>
           <li>Add buttons via <strong>File → Options → Quick Access Toolbar → Macros</strong>.</li>
         </ol>
       </div>
 
       <div class="method">
-        <h3>3 · Sideload the add-in</h3>
-        <p class="for">For Word on the web, or when macros are blocked</p>
+        <h3>4 · Sideload the add-in</h3>
+        <p class="for">Word on the web, or when macros are blocked</p>
         <ol>
           <li>Download <code>manifest.xml</code> above.</li>
           <li>In Word on the web: <strong>Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in</strong>.</li>
@@ -391,6 +408,10 @@ footer p{margin:6px 0}
     <details>
       <summary>Headings 3 and 4 — what's that about?</summary>
       <p>Pasted HTML often carries outline levels without real heading styles. StyleSweep promotes paragraphs at outline level 3 or 4 to proper Heading&nbsp;3 / Heading&nbsp;4 styles, so navigation panes and tables of contents work again.</p>
+    </details>
+    <details>
+      <summary>How do I uninstall it?</summary>
+      <p>If you used the Windows installer: <strong>Settings → Apps → StyleSweep → Uninstall</strong> (close Word first). If you copied the <code>.dotm</code> manually, delete it from Word's STARTUP folder. If you pasted the macro into the VBA editor yourself, press <kbd>Alt</kbd>+<kbd>F11</kbd>, right-click the StyleSweep module, and choose <strong>Remove</strong>. The sideloaded add-in is removed from <strong>Add-ins → My Add-ins</strong>.</p>
     </details>
     <details>
       <summary>What does it cost? What's the licence?</summary>

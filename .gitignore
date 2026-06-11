@@ -14,3 +14,7 @@ desktop.ini
 
 # Node (if you add tooling around the add-in later)
 node_modules/
+
+# Installer build artifacts (ship via GitHub Releases, not the repo)
+installer/Output/
+installer/StyleSweep.dotm

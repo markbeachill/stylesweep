@@ -10,20 +10,28 @@ Office task-pane add-in.
 3. Branch: `main`, folder: `/docs`. Save.
 4. Your site goes live at `https://markbeachill.github.io/stylesweep/`.
 
-## After publishing — three small edits
+## URLs
 
-Replace `markbeachill` with your GitHub username in:
+All URLs throughout the project are already set for this repository:
+site at `https://markbeachill.github.io/stylesweep/`, source at
+`https://github.com/markbeachill/stylesweep`. If the repository is ever
+renamed or moved, search the project for `markbeachill` and update —
+and note that moving it breaks the manifest URL inside every
+already-sideloaded copy of the task-pane add-in.
 
-- `addin/office-js/manifest.xml` (all URLs)
-- `docs/downloads/manifest.xml` (same file, the downloadable copy)
-- `docs/index.html` (the two GitHub links)
+## Where downloads come from
+
+The site's download buttons point at
+`https://github.com/markbeachill/stylesweep/releases/latest/download/<file>`
+— stable URLs that always serve the newest published release, so the site
+never needs editing when you ship a new version. See `../RELEASING.md`
+for the (short) release checklist and the exact asset names.
 
 ## Contents
 
 - `index.html` — the one-page site: demo, the two functions, downloads,
   install instructions, uses, FAQ.
 - `addin/` — the task-pane web app (`taskpane.html/css/js`) and icons.
-- `downloads/` — direct-download copies of `StyleSweep.bas` and
-  `manifest.xml`. If you change the originals in `src/` or
-  `addin/office-js/`, copy them here again.
+  Note: this is loaded **live** by Word, so whatever is on `main` is what
+  add-in users get immediately.
 - `.nojekyll` — tells GitHub Pages to serve files as-is.
