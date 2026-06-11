@@ -26,21 +26,17 @@ Enable GitHub Pages: repo **Settings → Pages → Deploy from a branch →
 `main` / `docs`**. The manifest already points at this repository's
 Pages URL, so no edits are needed.
 
-## Sideload the add-in
+## Install the add-in
 
-**Word on the web (easiest):**
-1. Open a document at office.com.
-2. **Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in**.
-3. Choose `manifest.xml`. A *StyleSweep* button appears on the Home tab.
+Full step-by-step instructions — Word on the web, Word for Windows
+(trusted-catalog setup), Word for Mac, organisation-wide deployment,
+removing previous versions, and troubleshooting — live on the website:
 
-**Word for Windows:** share the manifest from a network folder via
-**File → Options → Trust Center → Trusted Add-in Catalogs**, then insert it
-from **My Add-ins → Shared Folder**. (See Microsoft's docs: "Sideload an
-Office Add-in for testing".)
+**https://markbeachill.github.io/stylesweep/addin-install.html**
+(source: [`docs/addin-install.html`](../../docs/addin-install.html))
 
-**Word for Mac:** copy `manifest.xml` to
-`~/Library/Containers/com.microsoft.Word/Data/Documents/wef/` and restart
-Word; it appears under **My Add-ins**.
+The short version for Word on the web: **Home → Add-ins → More Add-ins →
+My Add-ins → Upload My Add-in** → choose `manifest.xml`.
 
 ## Honest limitations vs. the VBA macro
 

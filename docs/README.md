@@ -29,8 +29,10 @@ for the (short) release checklist and the exact asset names.
 
 ## Contents
 
-- `index.html` — the one-page site: demo, the two functions, downloads,
+- `index.html` — the main page: demo, the two functions, downloads,
   install instructions, uses, FAQ.
+- `addin-install.html` — the detailed task-pane add-in installation guide
+  (web, Windows, Mac, org deployment, removal, troubleshooting).
 - `addin/` — the task-pane web app (`taskpane.html/css/js`) and icons.
   Note: this is loaded **live** by Word, so whatever is on `main` is what
   add-in users get immediately.

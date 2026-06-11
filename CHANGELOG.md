@@ -18,7 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Locale-safe lookup of the Normal style via `wdStyleNormal`.
 - Office JS task-pane add-in (`addin/office-js` + `docs/addin`) for
   Word on the web and macro-restricted environments.
-- GitHub Pages documentation site (`docs/`).
+- GitHub Pages documentation site (`docs/`), including a dedicated
+  add-in installation guide (`addin-install.html`) covering Word on the
+  web, Windows trusted-catalog setup, Mac, organisation-wide deployment,
+  removal of previous versions, and troubleshooting.
 - Windows installer (`installer/StyleSweep.iss`, Inno Setup): per-user
   install of `StyleSweep.dotm` into Word's STARTUP folder, replacing any
   existing StyleSweep template; uninstall via Settings -> Apps.

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Installing the StyleSweep task-pane add-in — Word on the web, Windows &amp; Mac</title>
+<meta name="description" content="Step-by-step instructions for installing the StyleSweep Word add-in on Word on the web, Word for Windows and Word for Mac — including removing previous versions and troubleshooting." />
+<link rel="icon" href="addin/assets/icon-32.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --desk:#2e3a45;
+  --desk-deep:#243039;
+  --paper:#ffffff;
+  --surface:#f2f3f0;
+  --ink:#20262e;
+  --muted:#5b6470;
+  --line:#d8dad5;
+  --after:#2e7d52;
+  --after-deep:#1f5c3b;
+  --warn-bg:#fdf6ec;
+  --warn-line:#e4c98a;
+  --radius:10px;
+  --max:840px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;font-family:"Public Sans",system-ui,sans-serif;
+  font-size:17px;line-height:1.65;color:var(--ink);background:var(--surface);
+}
+a{color:var(--after-deep)}
+a:focus-visible{outline:3px solid var(--after-deep);outline-offset:2px}
+code,kbd{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.85em}
+code{background:#eef1ec;border-radius:4px;padding:1px 6px;overflow-wrap:anywhere}
+kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+/* header band */
+.top{background:var(--desk);color:#e9edef;padding:34px 0 38px}
+.crumb{font-size:.85rem;margin:0 0 18px}
+.crumb a{color:#a8d5b9;text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+h1{font-family:"Newsreader",serif;font-weight:500;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:0 0 12px;color:#fff}
+.top p{color:#c2ccd2;margin:0;max-width:40em}
+
+/* on-page nav */
+.toc{background:var(--paper);border-bottom:1px solid var(--line)}
+.toc .wrap{display:flex;gap:6px 22px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px;font-size:.9rem}
+.toc a{text-decoration:none;font-weight:600}
+.toc a:hover{text-decoration:underline}
+
+main{padding:48px 0 64px}
+section{margin:0 0 48px}
+h2{font-family:"Newsreader",serif;font-weight:500;font-size:1.65rem;margin:0 0 6px;scroll-margin-top:24px}
+.applies{font-size:.85rem;color:var(--muted);margin:0 0 18px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+h3{font-size:1.05rem;margin:26px 0 8px}
+ol,ul{margin:0 0 14px;padding-left:24px}
+li{margin:7px 0}
+p{margin:0 0 14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;margin-bottom:18px}
+.note{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:12px 16px;font-size:.93rem;margin:14px 0}
+.note b{font-weight:700}
+.path{display:block;background:#eef1ec;border-radius:6px;padding:8px 12px;margin:6px 0 12px;font-family:"IBM Plex Mono",monospace;font-size:.82rem;overflow-wrap:anywhere}
+
+details{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 20px;margin-bottom:10px}
+details summary{font-weight:600;cursor:pointer}
+details div{margin-top:10px;color:var(--ink);font-size:.95rem}
+details p{margin:0 0 10px}
+
+footer{background:var(--desk-deep);color:#aeb9c0;padding:36px 0;font-size:.9rem}
+footer a{color:#cfe5d8}
+footer p{margin:6px 0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (max-width:640px){.card{padding:20px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="crumb"><a href="index.html">← StyleSweep</a></p>
+    <h1>Installing the task-pane add-in</h1>
+    <p>The StyleSweep add-in is a web app that Word loads from this site. Installing it means giving Word its <strong>manifest file</strong> — a small XML file that tells Word where the add-in lives. On Word on the web that takes one minute; on desktop Word it's fiddlier, so every step is written out below.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="On this page">
+  <div class="wrap">
+    <a href="#before">Before you start</a>
+    <a href="#web">Word on the web</a>
+    <a href="#windows">Word for Windows</a>
+    <a href="#mac">Word for Mac</a>
+    <a href="#org">Whole organisation</a>
+    <a href="#remove">Removing &amp; updating</a>
+    <a href="#troubleshooting">Troubleshooting</a>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<!-- ============ BEFORE ============ -->
+<section id="before">
+  <h2>Before you start</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Download the manifest:</strong> <a href="https://github.com/markbeachill/stylesweep/releases/latest/download/manifest.xml">manifest.xml</a>. Don't edit it — Word rejects manifests with even small mistakes.</li>
+      <li><strong>Check your Word version:</strong> the add-in needs Word 2016 or later on Windows/Mac (Microsoft 365 recommended), or Word on the web. On Windows it also needs Microsoft Edge WebView2, which Microsoft 365 installs automatically.</li>
+      <li><strong>Already have an older StyleSweep add-in installed?</strong> Remove it first — see <a href="#remove">Removing &amp; updating</a> below. Two versions side by side confuse Word.</li>
+      <li><strong>Considered the macro instead?</strong> On desktop Word the <a href="index.html#download">VBA plugin</a> is more capable and much easier to install. The add-in's main purpose is Word on the web and machines where macros are blocked.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ WEB ============ -->
+<section id="web">
+  <h2>Word on the web</h2>
+  <p class="applies">Easiest · office.com · also works in Word desktop opened from OneDrive/SharePoint</p>
+  <div class="card">
+    <ol>
+      <li>Open any document at <a href="https://word.cloud.microsoft">word.cloud.microsoft</a> (or office.com).</li>
+      <li>On the <strong>Home</strong> tab, click <strong>Add-ins</strong> (older layouts: <strong>Insert → Add-ins</strong>).</li>
+      <li>Click <strong>More Add-ins</strong>, then the <strong>My Add-ins</strong> tab.</li>
+      <li>Click <strong>Upload My Add-in</strong> (top-right of the dialog), browse to <code>manifest.xml</code>, and click <strong>Upload</strong>.</li>
+      <li>A <strong>StyleSweep</strong> button appears on the Home tab. Click it to open the pane.</li>
+    </ol>
+    <div class="note"><b>No "Upload My Add-in" option?</b> Your Microsoft 365 administrator has disabled add-in sideloading for your account. Ask them to allow it, or to deploy StyleSweep centrally — see <a href="#org">Whole organisation</a>.</div>
+    <div class="note"><b>Note:</b> uploads on the web are per-browser-session in some configurations — if the button disappears after a few days, just upload the manifest again, or use the desktop install below for something permanent.</div>
+  </div>
+</section>
+
+<!-- ============ WINDOWS ============ -->
+<section id="windows">
+  <h2>Word for Windows</h2>
+  <p class="applies">Permanent · uses a "trusted catalog" — a shared folder Word checks for manifests</p>
+  <div class="card">
+    <p>Desktop Word on Windows won't take a manifest file directly; it reads them from a <em>network</em> folder you've told it to trust. The trick is sharing a folder on your own machine so it has a network path. One-time setup, about five minutes.</p>
+
+    <h3>Step 1 — Create and share a folder</h3>
+    <ol>
+      <li>Create a folder for the manifest, e.g. <code>C:\WordAddins</code>, and copy <code>manifest.xml</code> into it.</li>
+      <li>Right-click the folder → <strong>Properties → Sharing</strong> tab → <strong>Share…</strong></li>
+      <li>Your own user name is already in the list; click <strong>Share</strong>, then <strong>Done</strong>.</li>
+      <li>Back on the Sharing tab, note the <strong>Network Path</strong>, e.g.:</li>
+    </ol>
+    <span class="path">\\YOUR-PC-NAME\WordAddins</span>
+
+    <h3>Step 2 — Tell Word to trust it</h3>
+    <ol>
+      <li>In Word: <strong>File → Options → Trust Center → Trust Center Settings… → Trusted Add-in Catalogs</strong>.</li>
+      <li>Paste the network path into <strong>Catalog Url</strong> and click <strong>Add catalog</strong>.</li>
+      <li>Tick the <strong>Show in Menu</strong> box next to the new entry.</li>
+      <li>Click <strong>OK</strong> twice, then <strong>close Word completely and reopen it</strong> (this step is required).</li>
+    </ol>
+
+    <h3>Step 3 — Add the add-in</h3>
+    <ol>
+      <li><strong>Home → Add-ins → More Add-ins</strong> (older Word: <strong>Insert → My Add-ins</strong>).</li>
+      <li>Open the <strong>Shared Folder</strong> tab.</li>
+      <li>Select <strong>StyleSweep</strong> and click <strong>Add</strong>.</li>
+      <li>The StyleSweep button appears on the Home tab; click it to open the pane.</li>
+    </ol>
+
+    <div class="note"><b>Updating later:</b> because the add-in itself is loaded live from this website, you normally never reinstall anything — new versions arrive automatically. You'd only replace the manifest in your shared folder if a future release says the manifest itself changed.</div>
+  </div>
+</section>
+
+<!-- ============ MAC ============ -->
+<section id="mac">
+  <h2>Word for Mac</h2>
+  <p class="applies">Permanent · drop the manifest into Word's <code>wef</code> folder</p>
+  <div class="card">
+    <ol>
+      <li>Quit Word.</li>
+      <li>In Finder, press <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>G</kbd> (Go to Folder) and paste:</li>
+    </ol>
+    <span class="path">~/Library/Containers/com.microsoft.Word/Data/Documents/wef</span>
+    <ol start="3">
+      <li>If the <code>wef</code> folder doesn't exist, go to the <code>Documents</code> folder one level up and create a folder named exactly <code>wef</code>.</li>
+      <li>Copy <code>manifest.xml</code> into it.</li>
+      <li>Start Word. Go to <strong>Insert → Add-ins → My Add-ins</strong> and click the small <strong>dropdown arrow</strong> next to "My Add-ins" — StyleSweep appears under <strong>Developer Add-ins</strong>. Click it.</li>
+      <li>The StyleSweep button appears on the ribbon; click it to open the pane.</li>
+    </ol>
+    <div class="note"><b>Can't see the Library folder?</b> It's hidden by default — the <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>G</kbd> path above works regardless. Or in Finder hold <kbd>⌥</kbd> while opening the <strong>Go</strong> menu.</div>
+  </div>
+</section>
+
+<!-- ============ ORG ============ -->
+<section id="org">
+  <h2>Installing for a whole organisation</h2>
+  <p class="applies">For IT admins · the clean way to give the add-in to many people</p>
+  <div class="card">
+    <p>If you administer Microsoft 365, skip sideloading entirely and use <strong>Centralized Deployment</strong>: in the Microsoft 365 admin center go to <strong>Settings → Integrated apps → Upload custom apps</strong>, upload <code>manifest.xml</code>, and assign it to users or groups. The add-in then appears in everyone's Word automatically (web and desktop), and you can remove or update it centrally. This also works when sideloading is disabled for end users.</p>
+  </div>
+</section>
+
+<!-- ============ REMOVE ============ -->
+<section id="remove">
+  <h2>Removing previous versions (and the current one)</h2>
+  <p class="applies">Do this before installing a newer manifest, or to uninstall completely</p>
+  <div class="card">
+    <h3>Word on the web</h3>
+    <ol>
+      <li><strong>Home → Add-ins → More Add-ins → My Add-ins</strong>.</li>
+      <li>Find StyleSweep, click the <strong>…</strong> menu in the corner of its tile, choose <strong>Remove</strong>.</li>
+    </ol>
+
+    <h3>Word for Windows</h3>
+    <ol>
+      <li>Remove the tile: <strong>My Add-ins → Shared Folder</strong> tab → the add-in disappears from Word once its manifest is gone, so:</li>
+      <li>Delete <code>manifest.xml</code> (and any older StyleSweep manifests) from your shared folder (e.g. <code>C:\WordAddins</code>).</li>
+      <li>If you want to remove the whole mechanism, also delete the catalog entry under <strong>File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs</strong>.</li>
+      <li>If a ghost of the old version lingers, clear Word's add-in cache: close all Office apps and delete the <em>contents</em> of:</li>
+    </ol>
+    <span class="path">%LOCALAPPDATA%\Microsoft\Office\16.0\Wef\</span>
+    <p>(paste that into File Explorer's address bar; deleting the contents is safe — Word rebuilds the cache).</p>
+
+    <h3>Word for Mac</h3>
+    <ol>
+      <li>Quit Word and delete the StyleSweep <code>manifest.xml</code> from the <code>wef</code> folder (path in the Mac section above).</li>
+      <li>If an old version lingers, also clear the cache by deleting the contents of:</li>
+    </ol>
+    <span class="path">~/Library/Containers/com.microsoft.Word/Data/Library/Caches/</span>
+    <ol start="3">
+      <li>Restart Word.</li>
+    </ol>
+
+    <div class="note"><b>Why removal matters when updating:</b> Word identifies add-ins by the ID inside the manifest. Installing a new manifest alongside an old one with the same ID — or an old cached copy — can make Word show the stale version. Clean out the old manifest (and the cache if needed) first, then install the new one.</div>
+  </div>
+</section>
+
+<!-- ============ TROUBLESHOOTING ============ -->
+<section id="troubleshooting">
+  <h2>Troubleshooting</h2>
+
+  <details>
+    <summary>The StyleSweep button doesn't appear after installing</summary>
+    <div>
+      <p><strong>Windows:</strong> did you restart Word after adding the trusted catalog? That step is mandatory. Also check the catalog path is the <em>network</em> path (<code>\\PC-NAME\folder</code>) — a plain <code>C:\…</code> path won't work — and that <strong>Show in Menu</strong> is ticked.</p>
+      <p><strong>Mac:</strong> check the folder is named exactly <code>wef</code> (lower case) and is inside <code>…/Data/Documents/</code>, then look under the <strong>dropdown arrow</strong> next to My Add-ins, not the main button.</p>
+      <p><strong>Web:</strong> uploads sometimes only apply to the current document/session — re-upload the manifest.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>The pane opens but is blank, or shows "ADD-IN ERROR"</summary>
+    <div>
+      <p>Word couldn't load the add-in from this website. First check the site is reachable: open <a href="https://markbeachill.github.io/stylesweep/addin/taskpane.html">the task pane URL</a> in a normal browser — if that fails, GitHub Pages may not be enabled for the repository yet, or your network/proxy is blocking <code>github.io</code> (common on corporate networks; ask IT to allow it).</p>
+      <p>On Windows, the add-in runs inside <strong>Microsoft Edge WebView2</strong>. It ships with Microsoft 365, but on older standalone Office installs you may need to install it from Microsoft's site.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Word says the manifest is invalid</summary>
+    <div>
+      <p>Re-download <a href="https://github.com/markbeachill/stylesweep/releases/latest/download/manifest.xml">manifest.xml</a> and use it unmodified. Editors that "helpfully" reformat XML, add a byte-order mark, or change the encoding will break it. If you must open it, use a plain-text editor and don't save.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>I updated, but Word still shows the old version</summary>
+    <div>
+      <p>Two layers can be stale. The <em>app</em> (what's inside the pane) loads live from this site, so a hard refresh usually fixes it: with the pane open, right-click inside it and choose <strong>Refresh</strong> (Windows) or close and reopen the pane. The <em>manifest</em> (button names, icons) is cached by Word — follow the cache-clearing steps in <a href="#remove">Removing &amp; updating</a> for your platform.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>"Upload My Add-in" is missing (web) / Shared Folder tab is empty (Windows)</summary>
+    <div>
+      <p><strong>Web:</strong> your organisation has disabled user sideloading — ask your admin to enable it or deploy StyleSweep via <a href="#org">Centralized Deployment</a>.</p>
+      <p><strong>Windows:</strong> an empty Shared Folder tab usually means Word can't read the catalog. Test the network path by pasting it into File Explorer — if Explorer can't open it, re-share the folder. On some machines network discovery must be on (Settings → Network → Advanced sharing settings → turn on file and printer sharing for Private networks).</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>The buttons run but lists or tables don't come out quite right</summary>
+    <div>
+      <p>That's a known limitation of the add-in rather than an installation problem: the Word JavaScript API can't preserve list templates or create named styles the way VBA can, so the add-in approximates. For full fidelity use the <a href="index.html#download">VBA plugin</a> on desktop Word. Details: the <a href="https://github.com/markbeachill/stylesweep/blob/main/addin/office-js/README.md">add-in README</a>.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Still stuck?</summary>
+    <div>
+      <p><a href="https://github.com/markbeachill/stylesweep/issues">Open an issue</a> with your Word version, platform, which step failed, and any error text. Screenshots help.</p>
+    </div>
+  </details>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="index.html">← Back to StyleSweep</a></p>
+    <p><strong style="color:#fff">StyleSweep</strong> — public domain · <a href="https://github.com/markbeachill/stylesweep">source on GitHub</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

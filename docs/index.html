@@ -291,9 +291,9 @@ footer p{margin:6px 0}
       </div>
       <div class="dl">
         <h3>Task-pane add-in</h3>
-        <p>A modern Word add-in with two buttons. Runs in Word on the web and desktop Word — useful where macros are blocked by policy.</p>
+        <p>A modern Word add-in with two buttons. Runs in Word on the web and desktop Word — useful where macros are blocked by policy. Desktop installation takes a few extra steps: see the <a href="addin-install.html">full installation guide</a>.</p>
         <a class="btn" href="https://github.com/markbeachill/stylesweep/releases/latest/download/manifest.xml">Download manifest.xml</a>
-        <span class="meta">Office add-in manifest · sideload via “Upload My Add-in” · <a href="https://github.com/markbeachill/stylesweep">full source on GitHub</a></span>
+        <span class="meta">Office add-in manifest · <a href="addin-install.html">install guide: web, Windows &amp; Mac</a> · <a href="https://github.com/markbeachill/stylesweep">source</a></span>
       </div>
     </div>
   </div>
@@ -344,9 +344,8 @@ footer p{margin:6px 0}
         <p class="for">Word on the web, or when macros are blocked</p>
         <ol>
           <li>Download <code>manifest.xml</code> above.</li>
-          <li>In Word on the web: <strong>Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in</strong>.</li>
-          <li>Choose the manifest. A <strong>StyleSweep</strong> button appears on the Home tab.</li>
-          <li>Open the pane and pick <strong>Clean text</strong> or <strong>Clean text + tables</strong>.</li>
+          <li><strong>Word on the web:</strong> <strong>Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in</strong>, choose the manifest, and a <strong>StyleSweep</strong> button appears on the Home tab.</li>
+          <li><strong>Desktop Word (Windows or Mac):</strong> installation is more involved — follow the step-by-step <a href="addin-install.html">add-in installation guide</a>, which also covers removing previous versions and troubleshooting.</li>
         </ol>
       </div>
     </div>
@@ -411,7 +410,7 @@ footer p{margin:6px 0}
     </details>
     <details>
       <summary>How do I uninstall it?</summary>
-      <p>If you used the Windows installer: <strong>Settings → Apps → StyleSweep → Uninstall</strong> (close Word first). If you copied the <code>.dotm</code> manually, delete it from Word's STARTUP folder. If you pasted the macro into the VBA editor yourself, press <kbd>Alt</kbd>+<kbd>F11</kbd>, right-click the StyleSweep module, and choose <strong>Remove</strong>. The sideloaded add-in is removed from <strong>Add-ins → My Add-ins</strong>.</p>
+      <p>If you used the Windows installer: <strong>Settings → Apps → StyleSweep → Uninstall</strong> (close Word first). If you copied the <code>.dotm</code> manually, delete it from Word's STARTUP folder. If you pasted the macro into the VBA editor yourself, press <kbd>Alt</kbd>+<kbd>F11</kbd>, right-click the StyleSweep module, and choose <strong>Remove</strong>. For the task-pane add-in, see the removal section of the <a href="addin-install.html#remove">add-in installation guide</a>.</p>
     </details>
     <details>
       <summary>What does it cost? What's the licence?</summary>
