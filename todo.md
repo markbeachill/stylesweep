@@ -1,5 +1,3 @@
-I ran an audit and found one stale sentence in the README still referring to placeholders — fixed and re-zipped. Beyond that, **no file contents need hand-editing**. Everything left is *actions* rather than modifications:
-
 **Must do (or things won't work):**
 
 1. **Build `StyleSweep.dotm`** — the only true hand-job, because it's a binary Word file I can't generate. Two minutes: import `src/StyleSweep.bas` into a blank document's VBA project, save as a Macro-Enabled Template into `installer/`. Steps are in `installer/README.md`.
