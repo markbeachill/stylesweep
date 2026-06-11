@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StyleSweep</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="taskpane.css" />
+</head>
+<body>
+  <main class="pane">
+    <header class="pane-header">
+      <h1>StyleSweep</h1>
+      <p>Sweep messy formatting back to clean styles — keeping bold, italics, bullets and numbering.</p>
+    </header>
+
+    <section class="actions">
+      <button id="btn-clean-text" class="action" disabled>
+        <span class="action-title">Clean text</span>
+        <span class="action-desc">Reapply the Normal style to body paragraphs. Keeps word-level bold and italic.</span>
+      </button>
+
+      <button id="btn-clean-all" class="action" disabled>
+        <span class="action-title">Clean text + tables</span>
+        <span class="action-desc">Clean text, then tidy every table: 8&nbsp;pt text, light-grey borders, grey header row, tight padding.</span>
+      </button>
+    </section>
+
+    <section class="status" aria-live="polite">
+      <p id="status">Loading Office…</p>
+      <progress id="progress" max="100" value="0" hidden></progress>
+    </section>
+
+    <footer class="pane-footer">
+      <p>Tip: press <kbd>Ctrl</kbd>+<kbd>Z</kbd> if you change your mind. For large documents the <a href="../index.html#install">VBA macro</a> is faster and more thorough.</p>
+    </footer>
+  </main>
+  <script src="taskpane.js"></script>
+</body>
+</html>

@@ -1,1 +1,68 @@
-# stylesweep
+# StyleSweep
+
+**Sweep messy Word formatting back to clean styles — without losing your bold, italics, bullets, or numbering.**
+
+StyleSweep is a Microsoft Word macro (plus an optional Word task-pane add-in) that fixes a long-standing Word annoyance: reapplying the *Normal* style normally destroys formatting you want to keep. Word has a strange view of when to keep or discard bold and italic, and it happily flattens lists. StyleSweep reapplies styles carefully, so the document ends up clean **and** intact.
+
+It was originally written to clean up text pasted from ChatGPT into Word, and works just as well on Markdown-to-HTML conversions (Dillinger, PanWriter, etc.) and any document where styles have drifted.
+
+> StyleSweep is a renamed and tidied-up continuation of [`reapply-normal`](https://github.com/markbeachill/reapply-normal) by Mark Beachill. Like the original, it is public domain.
+
+## The two macros
+
+| Macro | What it does |
+|---|---|
+| **`CleanText`** | Reapplies the **Normal** style to every Normal-styled (or unstyled) paragraph, while preserving **numbered lists**, **bullet points**, and **bold/italic at the individual word level**. Paragraphs carrying outline levels 3–4 are promoted to Heading 3 / Heading 4. |
+| **`CleanTextAndTables`** | Everything `CleanText` does, **plus tables**: creates a reusable table style (*StyleSweep Table*) and table-text paragraph style (*StyleSweep Table Text*), then applies them to **every table** in the document — compact 8 pt text, light-grey borders, grey repeating header row, tight cell padding. |
+
+The original names `ReapplyNormal` and `ApplyFormatting` still work as aliases.
+
+Each run is a single undo step — if you don't like the result, one Ctrl+Z puts everything back.
+
+## Quick start (macro)
+
+1. Open Word and press **Alt+F11** to open the VBA editor.
+2. **File → Import File…** and choose [`src/StyleSweep.bas`](src/StyleSweep.bas)
+   (or Insert → Module and paste the file's contents).
+3. Back in Word, press **Alt+F8**, pick `CleanText` or `CleanTextAndTables`, and click **Run**.
+
+To keep it available in every document, import the module into `Normal.dotm` (the default project in the VBA editor) or build a global template add-in — see [`addin/vba-template/README.md`](addin/vba-template/README.md).
+
+## Word task-pane add-in (Office JS)
+
+The [`addin/office-js`](addin/office-js) folder contains a modern Word add-in with two buttons mirroring the two macros. It runs on Word for Windows, Mac, and Word on the web (Microsoft 365). The task-pane app is hosted by this repository's GitHub Pages site, so no separate server is needed. See [`addin/office-js/README.md`](addin/office-js/README.md) for sideloading instructions and known limitations (the JavaScript API can't do everything VBA can).
+
+**Which should I use?** The VBA macro is the full-featured, recommended version for desktop Word. The task-pane add-in is for environments where macros are blocked or for Word on the web.
+
+## Documentation site
+
+The [`docs/`](docs) folder is a ready-to-publish GitHub Pages site with explanations, downloads, installation instructions, and use cases. To publish it: repository **Settings → Pages → Source: Deploy from a branch → `main` / `docs`**. The site will appear at `https://YOUR-USERNAME.github.io/stylesweep/`.
+
+After publishing, replace `YOUR-USERNAME` in `addin/office-js/manifest.xml` and in `docs/index.html` download links.
+
+## Repository layout
+
+```
+stylesweep/
+├── src/
+│   └── StyleSweep.bas        The macro — import this into Word's VBA editor
+├── addin/
+│   ├── vba-template/         How to package the macro as a global Word add-in (.dotm)
+│   └── office-js/            Word task-pane add-in (manifest + docs); app lives in docs/addin/
+├── docs/                     GitHub Pages site (also hosts the task-pane app)
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+└── LICENSE                   Public domain (Unlicense)
+```
+
+## Performance note
+
+The macro walks every word in the document twice (once to record bold/italic, once to restore it), so very large documents take a while. Screen updating is disabled during the run to speed things up. Be patient — it gets there.
+
+## Credits
+
+Original macro and concept: **Mark Beachill** ([reapply-normal](https://github.com/markbeachill/reapply-normal)), created to format ChatGPT output into teaching materials. Released into the public domain.
+
+## License
+
+Public domain — see [LICENSE](LICENSE) (Unlicense). Do anything you like with it.

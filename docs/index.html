@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StyleSweep — clean up messy Word formatting without losing bold, italics or lists</title>
+<meta name="description" content="StyleSweep is a free, public-domain Word macro and add-in that reapplies the Normal style while preserving bullets, numbering, and word-level bold and italic. Perfect for ChatGPT and Markdown text pasted into Word." />
+<link rel="icon" href="addin/assets/icon-32.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --desk:#2e3a45;
+  --desk-deep:#243039;
+  --paper:#ffffff;
+  --surface:#f2f3f0;
+  --ink:#20262e;
+  --muted:#5b6470;
+  --line:#d8dad5;
+  --before:#c0392b;   /* editor's red: marks the mess */
+  --after:#2e7d52;    /* clean green: the swept result */
+  --after-deep:#1f5c3b;
+  --radius:10px;
+  --max:1080px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Public Sans",system-ui,sans-serif;
+  font-size:17px;line-height:1.6;
+  color:var(--ink);
+  background:var(--surface);
+}
+a{color:var(--after-deep)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--after-deep);outline-offset:2px}
+code,kbd,pre{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.88em}
+kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+/* ---------- hero ---------- */
+.hero{background:var(--desk);color:#e9edef;padding:56px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.brand img{width:36px;height:36px;border-radius:8px}
+.brand span{font-weight:700;letter-spacing:.02em}
+h1{
+  font-family:"Newsreader",serif;font-weight:500;
+  font-size:clamp(2.1rem,4.5vw,3.2rem);
+  line-height:1.12;margin:0 0 18px;color:#fff;
+}
+h1 em{font-style:italic;color:#a8d5b9}
+.hero p.lede{font-size:1.08rem;color:#c2ccd2;margin:0 0 28px;max-width:34em}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap}
+.btn{
+  display:inline-block;padding:12px 22px;border-radius:8px;
+  font-weight:600;text-decoration:none;border:1px solid transparent;
+  transition:transform .12s ease, background .12s ease;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--after);color:#fff}
+.btn-primary:hover{background:var(--after-deep)}
+.btn-ghost{border-color:#5a6873;color:#e9edef}
+.btn-ghost:hover{background:rgba(255,255,255,.07)}
+.hero small{display:block;margin-top:18px;color:#8d9aa3}
+
+/* ---------- the demo page (signature) ---------- */
+.demo{position:relative}
+.page{
+  background:var(--paper);color:#222;border-radius:6px;
+  box-shadow:0 18px 40px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.25);
+  padding:30px 32px 26px;
+  font-family:Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.55;
+  min-height:330px;position:relative;overflow:hidden;
+}
+.page h3{font-family:inherit;font-size:1.15em;margin:0 0 10px}
+.doc-state{transition:opacity .2s ease}
+.doc-messy p:nth-child(2){font-family:"Courier New",monospace;font-size:.9em;letter-spacing:-.01em}
+.doc-messy p:nth-child(3){font-family:Verdana,sans-serif;font-size:.82em;line-height:2.1}
+.doc-messy ul{font-family:Verdana,sans-serif;font-size:.85em;margin:8px 0;padding-left:26px}
+.doc-messy .mark{border-bottom:2px wavy var(--before);text-decoration:underline wavy var(--before) 1.5px}
+.doc-clean p,.doc-clean ul{font-family:Georgia,serif;font-size:1em;line-height:1.55}
+.doc-clean ul{margin:8px 0;padding-left:26px}
+.doc-clean{display:none}
+.page.swept .doc-messy{display:none}
+.page.swept .doc-clean{display:block}
+.wipe{
+  position:absolute;inset:0;background:linear-gradient(90deg,transparent,#dff0e6 40%,#fff 60%);
+  transform:translateX(-110%);pointer-events:none;
+}
+.page.sweeping .wipe{animation:wipe .8s ease forwards}
+@keyframes wipe{to{transform:translateX(110%)}}
+.demo-bar{display:flex;align-items:center;gap:14px;margin-top:16px}
+.sweep-btn{
+  font:600 .95rem "Public Sans",sans-serif;color:#fff;background:var(--after);
+  border:none;border-radius:8px;padding:11px 20px;cursor:pointer;
+}
+.sweep-btn:hover{background:var(--after-deep)}
+.demo-label{font-size:.85rem;color:#aeb9c0}
+.demo-label b{color:#fff;font-weight:600}
+@media (prefers-reduced-motion:reduce){
+  .page.sweeping .wipe{animation:none;transform:translateX(110%)}
+  .btn:hover{transform:none}
+  html{scroll-behavior:auto}
+}
+
+/* ---------- sections ---------- */
+section{padding:64px 0}
+h2{
+  font-family:"Newsreader",serif;font-weight:500;
+  font-size:clamp(1.6rem,3vw,2.1rem);margin:0 0 8px;
+}
+.section-intro{color:var(--muted);max-width:46em;margin:0 0 36px}
+
+/* two functions */
+.fn-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.fn{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:28px 28px 24px;
+}
+.fn h3{margin:0 0 4px;font-size:1.15rem}
+.fn h3 code{background:#eef1ec;border-radius:6px;padding:2px 8px;font-size:.95em}
+.fn .does{font-weight:600;color:var(--after-deep);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
+.fn ul{margin:0;padding-left:20px}
+.fn li{margin:4px 0}
+.fn p{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+.plus{
+  display:flex;align-items:center;gap:8px;margin:14px 0 6px;
+  font-weight:600;color:var(--after-deep);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;
+}
+
+/* downloads */
+.dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.dl{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px;display:flex;flex-direction:column;gap:8px;
+}
+.dl h3{margin:0;font-size:1.05rem}
+.dl p{margin:0;color:var(--muted);font-size:.92rem;flex:1}
+.dl a.btn{align-self:flex-start;background:var(--ink);color:#fff;padding:9px 16px;font-size:.9rem}
+.dl a.btn:hover{background:#000}
+.dl .meta{font-size:.78rem;color:var(--muted)}
+
+/* install */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.method{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.method h3{margin:0 0 4px;font-size:1.05rem}
+.method .for{font-size:.82rem;color:var(--muted);margin:0 0 14px}
+.method ol{margin:0;padding-left:20px}
+.method li{margin:8px 0;font-size:.95rem}
+.method li code{background:#eef1ec;border-radius:4px;padding:1px 5px}
+
+/* uses */
+.uses{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.use{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+.use h3{margin:0 0 4px;font-size:1rem}
+.use p{margin:0;color:var(--muted);font-size:.92rem}
+
+/* faq */
+details{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 22px;margin-bottom:12px;
+}
+details summary{font-weight:600;cursor:pointer}
+details p{color:var(--muted);margin:10px 0 4px;font-size:.95rem}
+
+/* footer */
+footer{background:var(--desk-deep);color:#aeb9c0;padding:40px 0;font-size:.9rem}
+footer a{color:#cfe5d8}
+footer p{margin:6px 0}
+
+@media (max-width:880px){
+  .hero .wrap{grid-template-columns:1fr;gap:36px}
+  .fn-grid,.dl-grid,.steps,.uses{grid-template-columns:1fr}
+  section{padding:48px 0}
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= HERO ======================= -->
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="brand">
+        <img src="addin/assets/icon-80.png" alt="" />
+        <span>StyleSweep</span>
+      </div>
+      <h1>Paste anything into Word. <em>Sweep it clean.</em></h1>
+      <p class="lede">StyleSweep reapplies the Normal style to messy documents — pasted ChatGPT answers, converted Markdown, inherited files — <strong>without</strong> losing your bullets, numbering, or word-level bold and italic. Word can't do that on its own.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#download">Get StyleSweep</a>
+        <a class="btn btn-ghost" href="#functions">What it does</a>
+      </div>
+      <small>Free · public domain · works in Word for Windows, Mac &amp; the web</small>
+    </div>
+
+    <div class="demo">
+      <div class="page" id="demoPage" aria-live="polite">
+        <div class="doc-state doc-messy" aria-label="A messy Word document before cleaning">
+          <h3>Course notes: photosynthesis</h3>
+          <p><span class="mark">Plants convert</span> light energy into <b>chemical energy</b> in a process called <i>photosynthesis</i>.</p>
+          <p>The reaction happens in the <b><i>chloroplasts</i></b> and needs three inputs:</p>
+          <ul>
+            <li>sunlight</li>
+            <li><b>carbon dioxide</b> from the air</li>
+            <li>water from the <span class="mark">soil</span></li>
+          </ul>
+        </div>
+        <div class="doc-state doc-clean" aria-label="The same document after StyleSweep">
+          <h3>Course notes: photosynthesis</h3>
+          <p>Plants convert light energy into <b>chemical energy</b> in a process called <i>photosynthesis</i>.</p>
+          <p>The reaction happens in the <b><i>chloroplasts</i></b> and needs three inputs:</p>
+          <ul>
+            <li>sunlight</li>
+            <li><b>carbon dioxide</b> from the air</li>
+            <li>water from the soil</li>
+          </ul>
+        </div>
+        <div class="wipe" aria-hidden="true"></div>
+      </div>
+      <div class="demo-bar">
+        <button class="sweep-btn" id="sweepBtn" type="button">Sweep it</button>
+        <span class="demo-label" id="demoLabel"><b>Before:</b> five fonts, three sizes, drifting spacing</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ======================= TWO FUNCTIONS ======================= -->
+<section id="functions">
+  <div class="wrap">
+    <h2>Two macros, one habit</h2>
+    <p class="section-intro">StyleSweep gives you exactly two commands. Run them from <kbd>Alt</kbd>+<kbd>F8</kbd>, a ribbon button, or the task pane. Each run is a single undo step, so <kbd>Ctrl</kbd>+<kbd>Z</kbd> always puts everything back.</p>
+
+    <div class="fn-grid">
+      <article class="fn">
+        <h3><code>CleanText</code></h3>
+        <p>Reapplies the <strong>Normal</strong> style to every Normal-styled or unstyled paragraph — Word's reapply behaviour, done right.</p>
+        <div class="does">Keeps intact</div>
+        <ul>
+          <li>Numbered lists</li>
+          <li>Bullet points</li>
+          <li>Bold and italic, <strong>word by word</strong></li>
+          <li>Outline levels 3–4 become Heading 3 / Heading 4</li>
+        </ul>
+        <p>Use this when the text is fine but the formatting has drifted: mixed fonts, odd sizes, inconsistent spacing.</p>
+      </article>
+
+      <article class="fn">
+        <h3><code>CleanTextAndTables</code></h3>
+        <p>Everything <code>CleanText</code> does —</p>
+        <div class="plus">+ then tidies every table</div>
+        <ul>
+          <li>Creates a reusable <em>StyleSweep Table</em> style</li>
+          <li>Creates a <em>StyleSweep Table Text</em> paragraph style</li>
+          <li>Applies both to <strong>all tables</strong> in the document</li>
+          <li>Compact 8&nbsp;pt text, light-grey borders, grey repeating header row, tight cell padding</li>
+        </ul>
+        <p>Use this on documents full of pasted tables — AI output and converted Markdown are the classic cases.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DOWNLOAD ======================= -->
+<section id="download" style="background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Get StyleSweep</h2>
+    <p class="section-intro">Everything is free and public domain. Pick whichever fits how you use Word — the macro is the full-featured version; the task-pane add-in covers Word on the web and macro-locked machines.</p>
+
+    <div class="dl-grid">
+      <div class="dl">
+        <h3>The macro</h3>
+        <p>One plain-text VBA module containing both commands. Import it into Word's VBA editor — readable source, nothing hidden.</p>
+        <a class="btn" href="downloads/StyleSweep.bas" download>Download StyleSweep.bas</a>
+        <span class="meta">VBA module · ~10 KB · Word 2010+ (Windows &amp; Mac)</span>
+      </div>
+      <div class="dl">
+        <h3>Task-pane add-in</h3>
+        <p>A modern Word add-in with two buttons. Runs in Word on the web and desktop Word — no macros needed.</p>
+        <a class="btn" href="downloads/manifest.xml" download>Download manifest.xml</a>
+        <span class="meta">Office add-in manifest · sideload via “Upload My Add-in”</span>
+      </div>
+      <div class="dl">
+        <h3>Everything (source)</h3>
+        <p>The full repository: macro, add-in, this site, and packaging instructions for a shareable <code>.dotm</code> plugin.</p>
+        <a class="btn" href="https://github.com/YOUR-USERNAME/stylesweep">View on GitHub</a>
+        <span class="meta">Public domain (Unlicense)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= INSTALL ======================= -->
+<section id="install">
+  <div class="wrap">
+    <h2>Install in two minutes</h2>
+    <p class="section-intro">Three routes, in order of how most people use them.</p>
+
+    <div class="steps">
+      <div class="method">
+        <h3>1 · Run it once</h3>
+        <p class="for">For trying it out, or one-off cleanups</p>
+        <ol>
+          <li>Open your document in Word.</li>
+          <li>Press <kbd>Alt</kbd>+<kbd>F11</kbd> to open the VBA editor.</li>
+          <li><strong>File → Import File…</strong> and choose <code>StyleSweep.bas</code>.</li>
+          <li>Back in Word, press <kbd>Alt</kbd>+<kbd>F8</kbd>, pick <code>CleanText</code> or <code>CleanTextAndTables</code>, and click <strong>Run</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="method">
+        <h3>2 · Install as a Word plugin</h3>
+        <p class="for">For every document, with ribbon buttons</p>
+        <ol>
+          <li>Import <code>StyleSweep.bas</code> into a blank document's VBA project (as above).</li>
+          <li>Save the document as a <strong>Word Macro-Enabled Template</strong>: <code>StyleSweep.dotm</code>.</li>
+          <li>Copy it into Word's STARTUP folder — on Windows: <code>%APPDATA%\Microsoft\Word\STARTUP</code> — and restart Word.</li>
+          <li>Add buttons via <strong>File → Options → Quick Access Toolbar → Macros</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="method">
+        <h3>3 · Sideload the add-in</h3>
+        <p class="for">For Word on the web, or when macros are blocked</p>
+        <ol>
+          <li>Download <code>manifest.xml</code> above.</li>
+          <li>In Word on the web: <strong>Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in</strong>.</li>
+          <li>Choose the manifest. A <strong>StyleSweep</strong> button appears on the Home tab.</li>
+          <li>Open the pane and pick <strong>Clean text</strong> or <strong>Clean text + tables</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= USES ======================= -->
+<section id="uses" style="background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2>What people use it for</h2>
+    <p class="section-intro">StyleSweep was originally written by a teacher turning ChatGPT answers into student materials. The same problem turns up everywhere text moves between tools.</p>
+    <div class="uses">
+      <div class="use">
+        <h3>AI chat output → Word</h3>
+        <p>ChatGPT, Claude and friends paste in with web fonts, odd spacing, and fragile lists. One sweep and it matches your document's styles.</p>
+      </div>
+      <div class="use">
+        <h3>Markdown → HTML → Word</h3>
+        <p>Text converted via Dillinger, PanWriter or similar arrives as direct formatting. StyleSweep folds it back into real Word styles.</p>
+      </div>
+      <div class="use">
+        <h3>Inherited documents</h3>
+        <p>Files that have passed through many hands rarely use styles consistently. Sweep them before applying a template or table of contents.</p>
+      </div>
+      <div class="use">
+        <h3>Teaching &amp; course materials</h3>
+        <p>Combine sources into handouts that look like one author wrote them — with tables compact enough to actually fit the page.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= FAQ ======================= -->
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions, answered plainly</h2>
+    <p class="section-intro" style="margin-bottom:24px"></p>
+
+    <details>
+      <summary>Why not just select all and click the Normal style?</summary>
+      <p>Because Word will flatten your lists and make odd decisions about bold and italic — sometimes keeping them, sometimes wiping them, depending on how much of a paragraph is formatted. StyleSweep records bold/italic for every individual word first, reapplies the style, then puts the formatting back exactly where it was.</p>
+    </details>
+    <details>
+      <summary>Is it safe to run on an important document?</summary>
+      <p>Each run is wrapped in a single undo record, so one <kbd>Ctrl</kbd>+<kbd>Z</kbd> reverses everything. Working on a copy is still good practice for anything irreplaceable.</p>
+    </details>
+    <details>
+      <summary>It's taking a while on my long document — is it stuck?</summary>
+      <p>Probably not. The macro walks every word twice (once to record formatting, once to restore it), so big documents take time. Screen updating is switched off during the run, which makes Word look frozen even when it's working. Give it a minute.</p>
+    </details>
+    <details>
+      <summary>Word warned me about macros. Should I trust this?</summary>
+      <p>You don't have to trust — you can read. The entire macro is one plain-text file, <code>StyleSweep.bas</code>, with comments explaining each step. Word shows that warning for any macro from outside your machine; read the source, then enable it.</p>
+    </details>
+    <details>
+      <summary>What's the difference between the macro and the add-in?</summary>
+      <p>The VBA macro is the full version: it preserves list templates precisely and creates reusable table styles. The task-pane add-in does the same job through the Word JavaScript API, which is more limited — table formatting is applied directly rather than as named styles, and list preservation relies on Word's own behaviour. Use the macro when you can; the add-in when you can't.</p>
+    </details>
+    <details>
+      <summary>Headings 3 and 4 — what's that about?</summary>
+      <p>Pasted HTML often carries outline levels without real heading styles. StyleSweep promotes paragraphs at outline level 3 or 4 to proper Heading&nbsp;3 / Heading&nbsp;4 styles, so navigation panes and tables of contents work again.</p>
+    </details>
+    <details>
+      <summary>What does it cost? What's the licence?</summary>
+      <p>Nothing, and public domain (the Unlicense). Copy it, change it, ship it in your own tools — no attribution required, though it's always appreciated.</p>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><strong style="color:#fff">StyleSweep</strong> — a tidied-up continuation of <a href="https://github.com/markbeachill/reapply-normal">reapply-normal</a> by Mark Beachill. Public domain.</p>
+    <p><a href="https://github.com/YOUR-USERNAME/stylesweep">Source on GitHub</a> · <a href="https://github.com/YOUR-USERNAME/stylesweep/issues">Report a problem</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var page = document.getElementById('demoPage');
+  var btn = document.getElementById('sweepBtn');
+  var label = document.getElementById('demoLabel');
+  var swept = false;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  btn.addEventListener('click', function(){
+    if (!swept) {
+      if (reduce) {
+        page.classList.add('swept');
+        finishSweep();
+      } else {
+        page.classList.add('sweeping');
+        setTimeout(function(){ page.classList.add('swept'); }, 380);
+        setTimeout(function(){
+          page.classList.remove('sweeping');
+          finishSweep();
+        }, 820);
+      }
+    } else {
+      page.classList.remove('swept');
+      swept = false;
+      btn.textContent = 'Sweep it';
+      label.innerHTML = '<b>Before:</b> five fonts, three sizes, drifting spacing';
+    }
+  });
+
+  function finishSweep(){
+    swept = true;
+    btn.textContent = 'Bring the mess back';
+    label.innerHTML = '<b>After:</b> one style — bold, italics and bullets untouched';
+  }
+})();
+</script>
+</body>
+</html>

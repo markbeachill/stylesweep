@@ -1,0 +1,16 @@
+# Word / Office temporary files
+~$*
+*.tmp
+*.wbk
+
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+
+# Node (if you add tooling around the add-in later)
+node_modules/
