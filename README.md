@@ -50,7 +50,7 @@ The [`addin/office-js`](addin/office-js) folder contains a modern Word add-in wi
 
 ## Documentation site
 
-The [`docs/`](docs) folder is a ready-to-publish GitHub Pages site with explanations, downloads, installation instructions, and use cases. To publish: repository **Settings → Pages → Source: Deploy from a branch → `main` / `docs`**. The site appears at `https://markbeachill.github.io/stylesweep/`. See [`docs/README.md`](docs/README.md) for the handful of `markbeachill` placeholders to replace.
+The [`docs/`](docs) folder is a ready-to-publish GitHub Pages site with explanations, downloads, installation instructions, and use cases. To publish: repository **Settings → Pages → Source: Deploy from a branch → `main` / `docs`**. The site appears at `https://markbeachill.github.io/stylesweep/`. All project URLs are already set for this repository.
 
 ## Releasing
 
