@@ -17,14 +17,14 @@ repository at [`docs/addin/`](../../docs/addin/), so once you enable GitHub
 Pages for the `docs/` folder, GitHub hosts the add-in for free at:
 
 ```
-https://YOUR-USERNAME.github.io/stylesweep/addin/taskpane.html
+https://markbeachill.github.io/stylesweep/addin/taskpane.html
 ```
 
 ## Setup (one-time)
 
 1. Enable GitHub Pages: repo **Settings → Pages → Deploy from a branch →
    `main` / `docs`**.
-2. Edit `manifest.xml` in this folder and replace every `YOUR-USERNAME`
+2. Edit `manifest.xml` in this folder and replace every `markbeachill`
    with your GitHub username.
 
 ## Sideload the add-in

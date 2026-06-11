@@ -6,6 +6,9 @@ StyleSweep is a Microsoft Word macro (plus an optional Word task-pane add-in) th
 
 It was originally written to clean up text pasted from ChatGPT into Word, and works just as well on Markdown-to-HTML conversions (Dillinger, PanWriter, etc.) and any document where styles have drifted.
 
+[Website:https://markbeachill.github.io/stylesweep/](https://markbeachill.github.io/stylesweep/)
+
+
 > StyleSweep is a renamed and tidied-up continuation of [`reapply-normal`](https://github.com/markbeachill/reapply-normal) by Mark Beachill. Like the original, it is public domain.
 
 ## The two macros
@@ -36,9 +39,9 @@ The [`addin/office-js`](addin/office-js) folder contains a modern Word add-in wi
 
 ## Documentation site
 
-The [`docs/`](docs) folder is a ready-to-publish GitHub Pages site with explanations, downloads, installation instructions, and use cases. To publish it: repository **Settings → Pages → Source: Deploy from a branch → `main` / `docs`**. The site will appear at `https://YOUR-USERNAME.github.io/stylesweep/`.
+The [`docs/`](docs) folder is a ready-to-publish GitHub Pages site with explanations, downloads, installation instructions, and use cases. To publish it: repository **Settings → Pages → Source: Deploy from a branch → `main` / `docs`**. The site will appear at `https://markbeachill.github.io/stylesweep/`.
 
-After publishing, replace `YOUR-USERNAME` in `addin/office-js/manifest.xml` and in `docs/index.html` download links.
+After publishing, replace `markbeachill` in `addin/office-js/manifest.xml` and in `docs/index.html` download links.
 
 ## Repository layout
 

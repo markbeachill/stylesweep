@@ -2,7 +2,7 @@ Attribute VB_Name = "StyleSweep"
 '===============================================================================
 ' StyleSweep -- clean up messy Word formatting by reapplying the Normal style
 '
-' Project page : https://github.com/YOUR-USERNAME/stylesweep
+' Project page : https://github.com/markbeachill/stylesweep
 ' License      : Public domain (Unlicense)
 ' Origin       : Based on "reapply-normal" by Mark Beachill (public domain)
 '

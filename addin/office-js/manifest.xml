@@ -5,7 +5,7 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
 
-  <!-- Replace YOUR-USERNAME below with your GitHub username after enabling
+  <!-- Replace markbeachill below with your GitHub username after enabling
        GitHub Pages for the docs/ folder of this repository. -->
 
   <Id>fa62452b-f785-4da4-a62c-4f81f90ff5c6</Id>
@@ -14,9 +14,9 @@
   <DefaultLocale>en-GB</DefaultLocale>
   <DisplayName DefaultValue="StyleSweep"/>
   <Description DefaultValue="Sweep messy Word formatting back to clean styles while keeping bold, italics, bullets and numbering."/>
-  <IconUrl DefaultValue="https://YOUR-USERNAME.github.io/stylesweep/addin/assets/icon-32.png"/>
-  <HighResolutionIconUrl DefaultValue="https://YOUR-USERNAME.github.io/stylesweep/addin/assets/icon-80.png"/>
-  <SupportUrl DefaultValue="https://YOUR-USERNAME.github.io/stylesweep/"/>
+  <IconUrl DefaultValue="https://markbeachill.github.io/stylesweep/addin/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://markbeachill.github.io/stylesweep/addin/assets/icon-80.png"/>
+  <SupportUrl DefaultValue="https://markbeachill.github.io/stylesweep/"/>
 
   <Hosts>
     <Host Name="Document"/>
@@ -29,7 +29,7 @@
   </Requirements>
 
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://YOUR-USERNAME.github.io/stylesweep/addin/taskpane.html"/>
+    <SourceLocation DefaultValue="https://markbeachill.github.io/stylesweep/addin/taskpane.html"/>
   </DefaultSettings>
 
   <Permissions>ReadWriteDocument</Permissions>
@@ -76,13 +76,13 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Icon.16" DefaultValue="https://YOUR-USERNAME.github.io/stylesweep/addin/assets/icon-16.png"/>
-        <bt:Image id="Icon.32" DefaultValue="https://YOUR-USERNAME.github.io/stylesweep/addin/assets/icon-32.png"/>
-        <bt:Image id="Icon.80" DefaultValue="https://YOUR-USERNAME.github.io/stylesweep/addin/assets/icon-80.png"/>
+        <bt:Image id="Icon.16" DefaultValue="https://markbeachill.github.io/stylesweep/addin/assets/icon-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://markbeachill.github.io/stylesweep/addin/assets/icon-32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://markbeachill.github.io/stylesweep/addin/assets/icon-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="Taskpane.Url" DefaultValue="https://YOUR-USERNAME.github.io/stylesweep/addin/taskpane.html"/>
-        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://YOUR-USERNAME.github.io/stylesweep/"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://markbeachill.github.io/stylesweep/addin/taskpane.html"/>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://markbeachill.github.io/stylesweep/"/>
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="Group.Label" DefaultValue="StyleSweep"/>

@@ -8,11 +8,11 @@ Office task-pane add-in.
 1. Push this repository to GitHub.
 2. **Settings → Pages → Build and deployment → Source: Deploy from a branch**.
 3. Branch: `main`, folder: `/docs`. Save.
-4. Your site goes live at `https://YOUR-USERNAME.github.io/stylesweep/`.
+4. Your site goes live at `https://markbeachill.github.io/stylesweep/`.
 
 ## After publishing — three small edits
 
-Replace `YOUR-USERNAME` with your GitHub username in:
+Replace `markbeachill` with your GitHub username in:
 
 - `addin/office-js/manifest.xml` (all URLs)
 - `docs/downloads/manifest.xml` (same file, the downloadable copy)
