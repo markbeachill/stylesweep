@@ -52,11 +52,15 @@
     setBusy(true);
     try {
       await cleanText();
+      var skipped = 0;
       if (includeTables) {
         setStatus("Tidying tables…");
-        await tidyTables();
+        skipped = await tidyTables();
       }
-      setStatus("Done. Use Undo (Ctrl+Z) if you want it back the way it was.");
+      setStatus("Done." +
+        (skipped ? " " + skipped + " table" + (skipped === 1 ? "" : "s") +
+          " could not be fully tidied." : "") +
+        " To go back, press Undo (Ctrl+Z) until the changes are gone.");
     } catch (err) {
       console.error(err);
       setStatus("Stopped with an error: " + (err.message || err));
@@ -96,9 +100,20 @@
         var before = para.getTextRanges([" "], true);
         before.load("items/font/bold,items/font/italic");
         await context.sync();
-        var codes = before.items.map(function (r) {
-          return { b: r.font.bold === true, i: r.font.italic === true };
+        var codes = before.items.map(readFormat);
+
+        // Words that are only partly bold or italic (font.bold is null, as in
+        // "**Note**:") are recorded character by character instead.
+        var partial = [];
+        before.items.forEach(function (r, w) {
+          if (r.font.bold === null || r.font.italic === null) {
+            partial.push({ word: w, chars: loadCharacters(r) });
+          }
         });
+        if (partial.length > 0) {
+          await context.sync();
+          partial.forEach(function (p) { p.codes = p.chars.items.map(readFormat); });
+        }
 
         // 2. Reapply the Normal style (this is what wipes formatting).
         para.styleBuiltIn = Word.BuiltInStyleName.normal;
@@ -108,10 +123,12 @@
         var after = para.getTextRanges([" "], true);
         after.load("items");
         await context.sync();
-        var n = Math.min(after.items.length, codes.length);
-        for (var w = 0; w < n; w++) {
-          if (codes[w].b) after.items[w].font.bold = true;
-          if (codes[w].i) after.items[w].font.italic = true;
+        restoreFormat(after.items, codes);
+        var redo = partial.filter(function (p) { return p.word < after.items.length; });
+        if (redo.length > 0) {
+          redo.forEach(function (p) { p.chars = loadCharacters(after.items[p.word]); });
+          await context.sync();
+          redo.forEach(function (p) { restoreFormat(p.chars.items, p.codes); });
         }
         await context.sync();
 
@@ -120,12 +137,33 @@
     });
   }
 
+  function readFormat(range) {
+    return { b: range.font.bold === true, i: range.font.italic === true };
+  }
+
+  function restoreFormat(ranges, codes) {
+    var n = Math.min(ranges.length, codes.length);
+    for (var k = 0; k < n; k++) {
+      if (codes[k].b) ranges[k].font.bold = true;
+      if (codes[k].i) ranges[k].font.italic = true;
+    }
+  }
+
+  /* One range per character: "?" is Word's any-character wildcard. */
+  function loadCharacters(range) {
+    var chars = range.search("?", { matchWildcards: true });
+    chars.load("items/font/bold,items/font/italic");
+    return chars;
+  }
+
   /* Apply the StyleSweep table look to every table: 8 pt text with 12 pt
    * exact spacing, light-grey borders, grey repeating header row, tight
    * cell padding. Applied as direct formatting (the JS API cannot create
-   * reusable named styles on all platforms). */
+   * reusable named styles on all platforms). Returns how many tables could
+   * not be fully tidied. */
   async function tidyTables() {
-    await Word.run(async function (context) {
+    return Word.run(async function (context) {
+      var skipped = 0;
       var tables = context.document.body.tables;
       tables.load("items");
       await context.sync();
@@ -141,12 +179,10 @@
           // Borders: thin light grey inside and out.
           ["top", "bottom", "left", "right", "insideHorizontal", "insideVertical"]
             .forEach(function (loc) {
-              try {
-                var b = tbl.getBorder(loc);
-                b.type = Word.BorderType.single;
-                b.color = "#D3D3D3";
-                b.width = 0.5;
-              } catch (e) { /* border location unsupported on this host */ }
+              var b = tbl.getBorder(Word.BorderLocation[loc]);
+              b.type = Word.BorderType.single;
+              b.color = "#D3D3D3";
+              b.width = 0.5;
             });
 
           // Tight cell padding (points).
@@ -185,10 +221,12 @@
           await context.sync();
         } catch (e) {
           // One awkward table shouldn't stop the rest.
+          skipped++;
           console.warn("Skipped a table:", e);
         }
         setProgress(t + 1, total);
       }
+      return skipped;
     });
   }
 })();

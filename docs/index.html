@@ -386,7 +386,7 @@ footer p{margin:6px 0}
 
     <details>
       <summary>Why not just select all and click the Normal style?</summary>
-      <p>Because Word will flatten your lists and make odd decisions about bold and italic — sometimes keeping them, sometimes wiping them, depending on how much of a paragraph is formatted. StyleSweep records bold/italic for every individual word first, reapplies the style, then puts the formatting back exactly where it was.</p>
+      <p>Because Word will flatten your lists and make odd decisions about bold and italic — sometimes keeping them, sometimes wiping them, depending on how much of a paragraph is formatted. StyleSweep records exactly which text is bold or italic first, reapplies the style, then puts the formatting back exactly where it was.</p>
     </details>
     <details>
       <summary>Is it safe to run on an important document?</summary>
@@ -394,7 +394,7 @@ footer p{margin:6px 0}
     </details>
     <details>
       <summary>It's taking a while on my long document — is it stuck?</summary>
-      <p>Probably not. The macro walks every word twice (once to record formatting, once to restore it), so big documents take time. Screen updating is switched off during the run, which makes Word look frozen even when it's working. Give it a minute.</p>
+      <p>Probably not. The macro checks bold and italic word by word, so big documents take time. Screen updating is switched off during the run, which makes Word look frozen even when it's working. Give it a minute.</p>
     </details>
     <details>
       <summary>Word warned me about macros. Should I trust this?</summary>

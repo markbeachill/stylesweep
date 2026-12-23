@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Install or remove the StyleSweep Word plugin (StyleSweep.dotm) for the
-  current user — a script alternative to StyleSweepSetup.exe.
+  current user -- a script alternative to StyleSweepSetup.exe.
 
 .DESCRIPTION
   Copies StyleSweep.dotm into Word's per-user STARTUP folder so Word loads
@@ -57,19 +57,30 @@ if (-not (Test-Path $StartupDir)) {
     New-Item -ItemType Directory -Path $StartupDir -Force | Out-Null
 }
 
-# Clear any previous StyleSweep template (the "fresh slate" step).
-Get-ChildItem -Path $StartupDir -Filter 'StyleSweep*.dotm' -ErrorAction SilentlyContinue |
-    Remove-Item -Force
-
-# Prefer a local copy next to the script; otherwise download the latest release.
+# Fetch the new template to a temporary file first, so a failed download
+# leaves any existing installation untouched.
+$TempFile  = [System.IO.Path]::GetTempFileName()
 $localDotm = Join-Path $PSScriptRoot 'StyleSweep.dotm'
-if (Test-Path $localDotm) {
-    Copy-Item -Path $localDotm -Destination $Target -Force
-    Write-Host "Installed from local file: $localDotm"
-} else {
-    Write-Host "Downloading latest StyleSweep.dotm from GitHub..."
-    Invoke-WebRequest -Uri $DownloadUrl -OutFile $Target
-    Write-Host "Downloaded and installed from: $DownloadUrl"
+try {
+    if (Test-Path $localDotm) {
+        Copy-Item -Path $localDotm -Destination $TempFile -Force
+        $source = "local file: $localDotm"
+    } else {
+        Write-Host 'Downloading latest StyleSweep.dotm from GitHub...'
+        # Windows PowerShell 5.1 may not offer TLS 1.2, which GitHub requires.
+        [Net.ServicePointManager]::SecurityProtocol =
+            [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -Uri $DownloadUrl -OutFile $TempFile -UseBasicParsing
+        $source = $DownloadUrl
+    }
+
+    # Clear any previous StyleSweep template (the "fresh slate" step).
+    Get-ChildItem -Path $StartupDir -Filter 'StyleSweep*.dotm' -ErrorAction SilentlyContinue |
+        Remove-Item -Force
+    Copy-Item -Path $TempFile -Destination $Target -Force
+    Write-Host "Installed from $source"
+} finally {
+    Remove-Item -Path $TempFile -Force -ErrorAction SilentlyContinue
 }
 
 Write-Host ''

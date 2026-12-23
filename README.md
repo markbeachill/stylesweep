@@ -12,7 +12,7 @@ It was originally written to clean up text pasted from ChatGPT into Word, and wo
 
 | Macro | What it does |
 |---|---|
-| **`CleanText`** | Reapplies the **Normal** style to every Normal-styled (or unstyled) paragraph, while preserving **numbered lists**, **bullet points**, and **bold/italic at the individual word level**. Paragraphs carrying outline levels 3–4 are promoted to Heading 3 / Heading 4. |
+| **`CleanText`** | Reapplies the **Normal** style to every Normal-styled (or unstyled) paragraph, while preserving **numbered lists**, **bullet points**, and **bold/italic, even on part of a word**. Paragraphs carrying outline levels 3–4 are promoted to Heading 3 / Heading 4. |
 | **`CleanTextAndTables`** | Everything `CleanText` does, **plus tables**: creates a reusable table style (*StyleSweep Table*) and table-text paragraph style (*StyleSweep Table Text*), then applies them to **every table** in the document — compact 8 pt text, light-grey borders, grey repeating header row, tight cell padding. |
 
 The original names `ReapplyNormal` and `ApplyFormatting` still work as aliases.
@@ -69,6 +69,7 @@ stylesweep/
 ├── addin/
 │   ├── vba-template/         Manual .dotm packaging guide
 │   └── office-js/            Word task-pane add-in (manifest + docs); app lives in docs/addin/
+├── tests/                    Task-pane tests (node --test, no dependencies)
 ├── docs/                     GitHub Pages site (also hosts the task-pane app)
 ├── RELEASING.md              Release checklist
 ├── CHANGELOG.md
@@ -78,7 +79,7 @@ stylesweep/
 
 ## Performance note
 
-The macro walks every word in the document twice (once to record bold/italic, once to restore it), so very large documents take a while. Screen updating is disabled during the run to speed things up. Be patient — it gets there.
+The macro checks bold and italic word by word (and letter by letter where a word is only partly formatted), so very large documents take a while. Screen updating is disabled during the run to speed things up. Be patient — it gets there.
 
 ## Credits
 

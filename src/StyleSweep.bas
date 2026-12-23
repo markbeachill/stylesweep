@@ -13,7 +13,7 @@ Attribute VB_Name = "StyleSweep"
 '      paragraph in the active document, while preserving:
 '        - numbered lists
 '        - bullet points
-'        - bold and italic at the individual word level
+'        - bold and italic, even on part of a word
 '      Word's own "reapply style" behaviour is unreliable -- it has odd ideas
 '      about when to keep or drop bold/italic. This macro fixes that.
 '
@@ -31,7 +31,7 @@ Attribute VB_Name = "StyleSweep"
 '
 ' NOTES
 '   - Each macro is a single undo step ("StyleSweep" in the Undo dropdown).
-'   - Large documents take a while: the macro walks every word twice.
+'   - Large documents take a while: the macro checks formatting word by word.
 '   - Backwards compatibility: ReapplyNormal and ApplyFormatting still work
 '     as aliases for CleanText and CleanTextAndTables.
 '===============================================================================
@@ -51,54 +51,15 @@ Private Const TABLE_WIDTH_PERCENT As Single = 95
 '-------------------------------------------------------------------------------
 
 ' Reapply the Normal style to body text, preserving lists, bullets,
-' and word-level bold/italic.
+' and bold/italic.
 Public Sub CleanText()
-    Dim objUndo As UndoRecord
-    Set objUndo = Application.UndoRecord
-    objUndo.StartCustomRecord "StyleSweep"
-
-    Application.ScreenUpdating = False
-    On Error GoTo CleanUp
-
-    Dim strInlineFormatting As String
-    strInlineFormatting = SaveInlineFormatting()
-
-    ReapplyNormalPreservingLists
-    RestoreInlineFormatting strInlineFormatting
-
-CleanUp:
-    Application.ScreenUpdating = True
-    objUndo.EndCustomRecord
-    If Err.Number <> 0 Then
-        MsgBox "StyleSweep stopped with an error: " & Err.Description, _
-               vbExclamation, "StyleSweep"
-    End If
+    RunSweep False
 End Sub
 
 ' Everything CleanText does, plus create table styles and apply them
 ' to every table in the document.
 Public Sub CleanTextAndTables()
-    Dim objUndo As UndoRecord
-    Set objUndo = Application.UndoRecord
-    objUndo.StartCustomRecord "StyleSweep"
-
-    Application.ScreenUpdating = False
-    On Error GoTo CleanUp
-
-    Dim strInlineFormatting As String
-    strInlineFormatting = SaveInlineFormatting()
-
-    ReapplyNormalPreservingLists
-    FormatTables TABLE_STYLE_NAME, TABLE_TEXT_STYLE_NAME
-    RestoreInlineFormatting strInlineFormatting
-
-CleanUp:
-    Application.ScreenUpdating = True
-    objUndo.EndCustomRecord
-    If Err.Number <> 0 Then
-        MsgBox "StyleSweep stopped with an error: " & Err.Description, _
-               vbExclamation, "StyleSweep"
-    End If
+    RunSweep True
 End Sub
 
 '-------------------------------------------------------------------------------
@@ -117,95 +78,207 @@ End Sub
 ' PRIVATE HELPERS
 '-------------------------------------------------------------------------------
 
-' Walk every word in the document and record its bold/italic state as a
-' single character per word:
-'   " " = neither   "B" = bold   "I" = italic   "X" = bold and italic
+' Shared body of the two public macros. If a step fails part-way, the lists,
+' bold and italic already recorded are still put back before the error is shown.
+Private Sub RunSweep(ByVal includeTables As Boolean)
+    Dim objUndo As UndoRecord
+    Dim savedRuns As String
+    Dim savedLists As String
+    Dim listTemplates As Variant
+    Dim errorText As String
+
+    Set objUndo = Application.UndoRecord
+    objUndo.StartCustomRecord "StyleSweep"
+    Application.ScreenUpdating = False
+
+    On Error GoTo Failed
+    savedRuns = SaveInlineFormatting()
+    savedLists = SaveLists(listTemplates)
+    ReapplyNormalStyle
+    If includeTables Then FormatTables TABLE_STYLE_NAME, TABLE_TEXT_STYLE_NAME
+
+Finish:
+    On Error GoTo RestoreFailed
+    RestoreLists savedLists, listTemplates
+    RestoreInlineFormatting savedRuns
+
+Done:
+    On Error GoTo 0
+    Application.ScreenUpdating = True
+    objUndo.EndCustomRecord
+    If errorText <> "" Then
+        MsgBox "StyleSweep stopped with an error: " & errorText, _
+               vbExclamation, "StyleSweep"
+    End If
+    Exit Sub
+
+Failed:
+    errorText = Err.Description
+    Resume Finish
+
+RestoreFailed:
+    If errorText = "" Then errorText = Err.Description
+    Resume Done
+End Sub
+
+' Record every bold and/or italic stretch of the document as a string of
+' "start,end,code;" entries, where code is "B", "I" or "X" (both).
+' Positions stay valid because applying a style never adds or removes text.
 Private Function SaveInlineFormatting() As String
     Dim para As Paragraph
     Dim oWord As Range
-    Dim sb As String
-    Dim code As String
+    Dim oChar As Range
+    Dim runs As String
 
-    sb = ""
     For Each para In ActiveDocument.Paragraphs
-        For Each oWord In para.Range.Words
-            code = " "
-            If oWord.Font.Italic = True And oWord.Font.Bold = True Then
-                code = "X"
-            ElseIf oWord.Font.Bold = True Then
-                code = "B"
-            ElseIf oWord.Font.Italic = True Then
-                code = "I"
-            End If
-            sb = sb & code
-        Next oWord
-    Next para
+        If IsUniform(para.Range) Then
+            AddRun runs, para.Range
+        Else
+            For Each oWord In para.Range.Words
+                If IsUniform(oWord) Then
+                    AddRun runs, oWord
+                Else
+                    ' Part of the word (or the space after it) differs.
+                    For Each oChar In oWord.Characters
+                        AddRun runs, oChar
+                    Next
+                End If
+            Next
+        End If
+    Next
 
-    SaveInlineFormatting = sb
+    SaveInlineFormatting = runs
 End Function
 
-' Re-walk every word and restore bold/italic from the string produced by
-' SaveInlineFormatting. Word counts are stable because reapplying a
-' paragraph style never adds or removes words.
-Private Sub RestoreInlineFormatting(ByVal codes As String)
-    Dim para As Paragraph
-    Dim oWord As Range
-    Dim n As Long
+' True if the whole range has the same bold/italic. The last character is
+' checked separately because Word ignores a differently formatted trailing
+' space or paragraph mark when it reports the font of a range.
+Private Function IsUniform(ByVal rng As Range) As Boolean
+    Dim lastFont As Font
+
+    IsUniform = False
+    If rng.Font.Bold = wdUndefined Or rng.Font.Italic = wdUndefined Then Exit Function
+    Set lastFont = rng.Characters.Last.Font
+    IsUniform = (lastFont.Bold = rng.Font.Bold And lastFont.Italic = rng.Font.Italic)
+End Function
+
+' Append a uniformly formatted range to the record if it is bold or italic.
+Private Sub AddRun(ByRef runs As String, ByVal rng As Range)
     Dim code As String
 
-    n = 1
-    For Each para In ActiveDocument.Paragraphs
-        For Each oWord In para.Range.Words
-            If n > Len(codes) Then Exit Sub
-            code = Mid$(codes, n, 1)
-            If code = "B" Or code = "X" Then oWord.Font.Bold = True
-            If code = "I" Or code = "X" Then oWord.Font.Italic = True
-            n = n + 1
-        Next oWord
-    Next para
+    If rng.Font.Bold = True And rng.Font.Italic = True Then
+        code = "X"
+    ElseIf rng.Font.Bold = True Then
+        code = "B"
+    ElseIf rng.Font.Italic = True Then
+        code = "I"
+    Else
+        Exit Sub
+    End If
+    runs = runs & rng.Start & "," & rng.End & "," & code & ";"
 End Sub
 
-' Reapply the Normal style to every paragraph that is currently Normal
-' (or has no style), preserving list numbering and bullets, and keeping
-' outline levels 3 and 4 as Heading 3 / Heading 4.
-Private Sub ReapplyNormalPreservingLists()
+' Put back the bold/italic recorded by SaveInlineFormatting. Text that is
+' already right (a bold heading style, say) is left alone, so it doesn't
+' pick up needless direct formatting.
+Private Sub RestoreInlineFormatting(ByVal runs As String)
+    Dim entries As Variant
+    Dim parts As Variant
+    Dim rng As Range
+    Dim i As Long
+
+    entries = Split(runs, ";")
+    For i = 0 To UBound(entries) - 1
+        parts = Split(entries(i), ",")
+        Set rng = ActiveDocument.Range(CLng(parts(0)), CLng(parts(1)))
+        If parts(2) <> "I" Then
+            If rng.Font.Bold <> True Then rng.Font.Bold = True
+        End If
+        If parts(2) <> "B" Then
+            If rng.Font.Italic <> True Then rng.Font.Italic = True
+        End If
+    Next
+End Sub
+
+' Record every list paragraph as a "start,level,restart;" entry, where restart
+' is 1 if the paragraph begins a new list, with its list template at the same
+' index in templates. All of this is read before anything changes, because
+' taking one paragraph out of a list renumbers the ones after it.
+Private Function SaveLists(ByRef templates As Variant) As String
     Dim para As Paragraph
-    Dim originalListType As WdListType
-    Dim originalListTemplate As ListTemplate
+    Dim entries As String
+    Dim restart As Long
+    Dim n As Long
+
+    ReDim templates(ActiveDocument.Paragraphs.Count)
+    For Each para In ActiveDocument.Paragraphs
+        With para.Range.ListFormat
+            If .ListType <> wdListNoNumbering Then
+                If Not .ListTemplate Is Nothing Then
+                    restart = 0
+                    If .ListType <> wdListBullet And .ListLevelNumber = 1 _
+                        And .ListValue = 1 Then restart = 1
+                    Set templates(n) = .ListTemplate
+                    entries = entries & para.Range.Start & "," & _
+                              .ListLevelNumber & "," & restart & ";"
+                    n = n + 1
+                End If
+            End If
+        End With
+    Next
+
+    SaveLists = entries
+End Function
+
+' Put paragraphs back in the lists recorded by SaveLists, at the same level.
+' Paragraphs that never lost their list are left alone.
+Private Sub RestoreLists(ByVal lists As String, ByVal templates As Variant)
+    Dim entries As Variant
+    Dim parts As Variant
+    Dim lstTemplate As ListTemplate
+    Dim rng As Range
+    Dim i As Long
+
+    entries = Split(lists, ";")
+    For i = 0 To UBound(entries) - 1
+        parts = Split(entries(i), ",")
+        ' An insertion point, not the whole paragraph: a range that reaches the
+        ' end of a table cell would change every paragraph in the cell.
+        Set rng = ActiveDocument.Range(CLng(parts(0)), CLng(parts(0)))
+        If rng.ListFormat.ListType = wdListNoNumbering Then
+            Set lstTemplate = templates(i)
+            ' Arguments: template, continue previous list, apply to,
+            ' behaviour, level.
+            rng.ListFormat.ApplyListTemplateWithLevel lstTemplate, _
+                (parts(2) = "0"), wdListApplyToSelection, _
+                wdWord10ListBehavior, CLng(parts(1))
+        End If
+    Next
+End Sub
+
+' Reapply the Normal style to every paragraph that is currently Normal,
+' turning outline levels 3 and 4 (common in converted HTML) into
+' Heading 3 / Heading 4. This drops list formatting; see RestoreLists.
+Private Sub ReapplyNormalStyle()
+    Dim para As Paragraph
     Dim normalStyle As Style
+    Dim normalName As String
+    Dim level As Long
 
     Set normalStyle = ActiveDocument.Styles(wdStyleNormal)
+    normalName = normalStyle.NameLocal
 
     For Each para In ActiveDocument.Paragraphs
-        If para.Style = normalStyle Or para.Style Is Nothing Then
-
-            ' Remember list formatting before the style reset wipes it.
-            originalListType = para.Range.ListFormat.ListType
-            Set originalListTemplate = para.Range.ListFormat.ListTemplate
-
-            ' Reapply the style. Paragraphs that carry outline levels 3/4
-            ' (common in converted HTML) become proper headings.
-            Select Case para.OutlineLevel
-                Case wdOutlineLevel3
-                    para.Style = normalStyle
-                    para.Style = ActiveDocument.Styles(wdStyleHeading3)
-                Case wdOutlineLevel4
-                    para.Style = normalStyle
-                    para.Style = ActiveDocument.Styles(wdStyleHeading4)
-                Case Else
-                    para.Style = normalStyle
-            End Select
-
-            ' Restore numbering / bullets.
-            If originalListType <> wdListNoNumbering Then
-                para.Range.ListFormat.ApplyListTemplateWithLevel _
-                    ListTemplate:=originalListTemplate, _
-                    ContinuePreviousList:=True, _
-                    ApplyTo:=wdListApplyToWholeList, _
-                    DefaultListBehavior:=wdWord10ListBehavior
+        If para.Style = normalName Then
+            level = para.OutlineLevel
+            para.Style = normalStyle
+            If level = wdOutlineLevel3 Then
+                para.Style = ActiveDocument.Styles(wdStyleHeading3)
+            ElseIf level = wdOutlineLevel4 Then
+                para.Style = ActiveDocument.Styles(wdStyleHeading4)
             End If
         End If
-    Next para
+    Next
 End Sub
 
 ' Create (or update) a compact table style and a table-text paragraph style,
@@ -244,6 +317,10 @@ Private Sub FormatTables(ByVal tableStyleName As String, _
         .LineSpacing = TABLE_LINE_SPACING
     End With
     With tblStyle.Table.Borders
+        ' Set the lines here too: "Table Grid" has another name in
+        ' non-English Word, so the base style above may not supply them.
+        .OutsideLineStyle = wdLineStyleSingle
+        .InsideLineStyle = wdLineStyleSingle
         .OutsideColor = RGB(211, 211, 211)   ' light grey
         .InsideColor = RGB(211, 211, 211)
     End With
@@ -258,11 +335,11 @@ Private Sub FormatTables(ByVal tableStyleName As String, _
         tbl.ApplyStyleRowBands = True
         tbl.Spacing = 0
 
-        ' Header row: repeat across pages, grey background.
-        tbl.Rows(1).HeadingFormat = True
-        tbl.Rows(1).Shading.BackgroundPatternColor = RGB(198, 198, 198)
+        ' Header row: repeat across pages. Reached through its first cell
+        ' because tbl.Rows(1) fails if the table has vertically merged cells.
+        tbl.Cell(1, 1).Range.Rows.HeadingFormat = True
 
-        ' Cells: tight padding, top-aligned, table-text style.
+        ' Cells: grey header, tight padding, top-aligned, table-text style.
         For Each cel In tbl.Range.Cells
             With cel
                 .TopPadding = 0
@@ -270,7 +347,10 @@ Private Sub FormatTables(ByVal tableStyleName As String, _
                 .LeftPadding = 3
                 .RightPadding = 3
                 .VerticalAlignment = wdCellAlignVerticalTop
-                .Range.Style = ActiveDocument.Styles(tableTextStyleName)
+                .Range.Style = textStyle
+                If .RowIndex = 1 Then
+                    .Shading.BackgroundPatternColor = RGB(198, 198, 198)
+                End If
             End With
         Next cel
     Next tbl

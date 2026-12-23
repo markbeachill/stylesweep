@@ -3,6 +3,25 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- Nested lists keep their levels; sub-items were flattened to level 1.
+- Separate numbered lists keep their own numbering instead of running on
+  from the list before. (Lists whose numbering is tied to a paragraph style,
+  such as List Number, can still run on.)
+- `CleanTextAndTables` keeps bullets and numbering inside table cells.
+- `CleanTextAndTables` works on tables with vertically merged cells; it used
+  to stop with an error and leave the rest of the document unfinished.
+- Bold and italic on part of a word survive, and no longer spread to the
+  following space.
+- If a macro stops with an error, bold, italic and lists are still restored.
+- Table borders no longer depend on the English style name "Table Grid".
+- Task pane: partly bold or italic words survive, table borders use the
+  location names Word documents, and tables that could not be fully tidied
+  are reported instead of being skipped silently.
+- `install.ps1`: a failed download no longer removes the installed copy.
+
 ## [1.0.0] - 2026-06-11
 
 ### Added
