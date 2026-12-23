@@ -21,7 +21,8 @@ Open an issue and include:
    with its manifest in `addin/office-js/`.
 4. Test on a real document containing: plain paragraphs, bullets, numbered
    lists, bold/italic/bold-italic words, and at least one table.
-5. Update `CHANGELOG.md` and open a pull request describing the change.
+5. If you changed the task pane, run `node --test tests/taskpane.test.js`.
+6. Update `CHANGELOG.md` and open a pull request describing the change.
 
 ## Code of conduct
 

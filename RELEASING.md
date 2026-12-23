@@ -11,7 +11,7 @@ which always serves the newest release **provided asset names never change**.
 |---|---|
 | `StyleSweepSetup.exe` | compiled from `installer/StyleSweep.iss` |
 | `StyleSweep.dotm` | built in Word from `src/StyleSweep.bas` |
-| `StyleSweep.bas` | copy of `src/StyleSweep.bas` |
+| `StyleSweep.bas` | copy of `src/StyleSweep.bas` from a git checkout (it must have Windows CRLF line endings; GitHub's Raw view gives LF, which the VBA editor can misread) |
 | `manifest.xml` | copy of `addin/office-js/manifest.xml` |
 | `install.ps1` | copy of `installer/install.ps1` |
 

@@ -5,8 +5,8 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
 
-  <!-- Replace markbeachill below with your GitHub username after enabling
-       GitHub Pages for the docs/ folder of this repository. -->
+  <!-- Hosted by GitHub Pages for this repository:
+       https://markbeachill.github.io/stylesweep/ -->
 
   <Id>fa62452b-f785-4da4-a62c-4f81f90ff5c6</Id>
   <Version>1.0.0</Version>
